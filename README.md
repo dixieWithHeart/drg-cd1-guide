@@ -73,6 +73,7 @@
 | “不要 XX 怪” | 在它所属的池里 `remove`（映射见第 7.2 节） | 先确认是哪一只（普通/王虫/幽灵）；不确定就四池都 remove |
 | “怪更肉 / 更脆” | 改 `EnemyDamageResistance`（较大怪）与 `SmallEnemyDamageResistance`（其余） | 不要默认动 `SmallEnemyDamageResistance`（保武器断点） |
 | “怪打人更疼 / 更轻” | 改 `EnemyDamageModifier` | 这是全体攻击的倍率 |
+| “免疫某种伤害 / 免疫所有远程” | 把对应分类抗性写 `100`，物理按需留 `0`；**主动提醒**：瓦解（心石聚能炮）与加热（微波烹调者）没有抗性键，挡不住 | 别承诺“全免疫”；只有 `PST_DamageResistance` 能削，但会连近战一起削 |
 | “波次更密 / 更稀” | 改 `EnemyWaveInterval`（播报潮）与 `EnemyNormalWaveInterval`（自然潮） | 单位是秒，越小越密 |
 | “一波里种类更多” | 改 `EnemyDiversity` | 老兵与基础怪占同一槽 |
 | “每波最多刷 N 只” | 改点数预算：`EnemyNormalWaveDifficulty`（自然潮）/ `EncounterDifficulty`（房间遭遇），用 N × 单怪点数反推 | 没有绝对只数键；播报潮读波次控制器常量（`EWC_*`），不受这套影响 |
@@ -758,6 +759,8 @@
 > 两类数值不要混：分类抗性 `PawnStatType = Additive`（百分比，`100` = 100%）；`PST_DamageResistance` 是 `Multiplicative`，`StartingValue = 1`（乘数，`1` = 正常）。
 >
 > 想“免疫所有伤害只留火焰”：把所有分类抗性写 `100`，火焰写 `0`（正常）或 `-100`（双倍）；不要用 `PST_DamageResistance: -1`，它是全局的，会把火焰也免掉。
+>
+> **免疫瓦解与加热做不到**：`DMG_Disintegrate` 与 `DMG_Heat` 两个伤害类型没有 `ResistanceStat`，也就没有对应的 PST 抗性键，`PawnStats` 写什么都挡不住。对应武器是心石聚能炮（伤害 25% 火焰 + 75% 瓦解）与微波烹调者。只有 `PST_DamageResistance` 能削，但它会连近战一起削。
 
 **数值语义（重要）**
 
