@@ -48,7 +48,7 @@
 | `HazardBonus` | 0~1.33，**不能超过 1.33**（mod 保持 Approved 状态的限制） |
 | `ResupplyCost` | 0~80，**不能超过 80**；原版 80 |
 | `StartingNitra` | 0~100；给太多会让前期失去资源压力 |
-| `VeteranNormal` / `VeteranLarge` | 权重区间，不是裸数字；要 100% 老兵写 `[{"weight":1,"range":{"min":1,"max":1}}]`，会明显变难 |
+| `VeteranNormal` / `VeteranLarge` | 权重区间；要 100% 老兵写 `[{"weight":1,"range":{"min":1,"max":1}}]`，会明显变难 |
 
 **用户没给这些时的默认口径**（实测与社区口径）：
 
@@ -60,7 +60,7 @@
 ### 1.7 需求翻译
 | 用户说 | 你该做什么 | 注意 |
 | --- | --- | --- |
-| “做一个 N 级难度” | 用第 4.4 节的 HazN 值覆盖 7 个数组 + 标量 + 区间；不要只改 `Name` | CD1 缺省是 Haz5，不是当前选中的难度 |
+| “做一个 N 级难度” | 用第 4.4 节的 HazN 值覆盖 7 个数组 + 标量 + 区间；不要只改 `Name` | CD1 缺省是 Haz5，与当前选中的难度无关 |
 | “6 级 / 7 级” | 用 §4.4.5 的社区 H6/H7 值 | 优先现成值，不用 Haz5 外推 |
 | “6.5 / 7.5” | 相邻档逐键取平均（6.5 = (H6+H7)/2；7.5 = H7+(H7−H6)/2） | 无社区值，按曲线插值 |
 | “8 级” | H7+(H7−H6) | 仓库无 H8 |
@@ -94,7 +94,7 @@
 
 | 参数 | 作用层 | 语义 | 证据 |
 | --- | --- | --- | --- |
-| `EnemyCountModifier` | 全局倍率 | 乘在各生成器的**并发上限**上（`Ceil(MaxConcurrentEnemies × 倍率)`）；不乘总量上限，也不是“每波点数” | （`ENE_EnemySpawner.CanSpawn`：`Ceil(MaxConcurrentEnemies × 倍率)`；波次侧社区实测） |
+| `EnemyCountModifier` | 全局倍率 | 乘在各生成器的**并发上限**上（`Ceil(MaxConcurrentEnemies × 倍率)`）；不乘总量上限，也不决定每波点数 | （`ENE_EnemySpawner.CanSpawn`：`Ceil(MaxConcurrentEnemies × 倍率)`；波次侧社区实测） |
 | `MaxActiveEnemies` / `MaxActiveSwarmers` / `MaxActiveCritters` | 全局硬上限 | 同屏最多存在多少只；固定值，不随难度、不按人数 | A |
 | `EnemyNormalWaveDifficulty` / `EncounterDifficulty` / `StationaryDifficulty` | 每波预算 | 一次刷怪事件能花多少**难度点数**；点数除以单怪 `DifficultyRating` 得到只数 | （`EWC_*` 预算常量与点数池） |
 
@@ -118,7 +118,7 @@
 
 #### 1.8.2 联动规则
 
-1. **改倍率必须同时抬上限**。否则超出全局上限的同类敌人会被立刻删除（Boss、大自爆等白名单除外），体感就是“一波刷出来、下一波把旧的挤没了”。这不是 bug，是上限删除。
+1. **改倍率必须同时抬上限**。否则超出全局上限的同类敌人会被立刻删除（Boss、大自爆等白名单除外），体感就是“一波刷出来、下一波把旧的挤没了”。这是上限删除，机制如此。
 2. **不要同时乘倍率与点数**。两者都放大数量，叠乘会失控（10 × 10 = 100 倍预算）。要“更多怪”，优先只动 `EnemyCountModifier`。
 3. **只改点数也能加怪，但更慢**。点数变、倍率不变时，单波强度上升、频率不变；同样受上限约束。
 4. **上限与倍率要匹配**。10 倍倍率配 60 上限 = 必然删怪；建议上限 180~240、倍率 3~4 更稳，5 以上必须抬上限并提示风险。经验起点（无公式，仅作初值）：倍率 1.5 配上限 90，2 配 120，3 配 180，5 配 240，再按机器性能下调。这是**自配时的保守起步值**；社区 6x2 现成文件实际写 180/180（见 4.4.5），两者不冲突：有现成值就照抄，没有才用起步值试。
@@ -328,7 +328,7 @@
 
 #### 4.4.4 深潜三档（3.5 / 4.5 / 5.5）
 
-社区说的“深潜一 / 二 / 三阶段”不是一一对应 3.5 / 4.5 / 5.5：3.5 / 4.5 / 5.5 是只在深潜里出现的三个专属难度档（wiki `Deep_Dives#Difficulty`）。阶段映射按深潜类型分：**普通深潜** = Haz3 → 3.5 → 3.5；**精英深潜** = 4.5 → Haz5 → 5.5。
+3.5 / 4.5 / 5.5 是只在深潜里出现的三个专属难度档（wiki `Deep_Dives#Difficulty`）。社区说的“深潜一 / 二 / 三阶段”按深潜类型映射：**普通深潜** = Haz3 → 3.5 → 3.5；**精英深潜** = 4.5 → Haz5 → 5.5。
 
 | 键 | 3.5 | 4.5 | 5.5 |
 | --- | --- | --- | --- |
@@ -355,7 +355,7 @@
 
 数组项按 1/2/3/4 人排列，与普通难度一致。
 
-波次池：深潜 5.5 的 `EncounterDifficulty` 只有 2 项：3/100-200 与 6/250-350，**不是** Haz5 的 6/300-400（原“按 Haz5 对齐”的推断已实测推翻）。三档实测为：3.5 = 1/75-175、6/275-375、1/400-500；4.5 = 1/100-200、6/300-400、1/400-500；5.5 = 3/100-200、6/250-350。
+波次池：深潜 5.5 的 `EncounterDifficulty` 只有 2 项：3/100-200 与 6/250-350，与 Haz5 的 6/300-400 不同（已实测）。三档实测为：3.5 = 1/75-175、6/275-375、1/400-500；4.5 = 1/100-200、6/300-400、1/400-500；5.5 = 3/100-200、6/250-350。
 
 5.5 与 Haz5 的其余池只有一处不同：`EnemyWaveInterval` 第三项是 0.5/350-450（Haz5 是 0.5/299-299）。以下与 Haz5 逐项一致：`StationaryDifficulty` 1/0-0、1/150-200、1/250-350；`EnemyNormalWaveInterval` 4/120-150、2/180-250；`EnemyNormalWaveDifficulty` 1/350-450；`EnemyDiversity` 2/1-2、8/3-4、1/5-6；`StationaryEnemyDiversity` 1/2-4；`VeteranNormal` 3/0-0、9/0.15-0.3、2/0.4-0.6、0.5/1-1；`VeteranLarge` 1/0.175-0.175；`DisruptiveEnemyPoolCount` 3/3。3.5 / 4.5 的其余池未逐项展开。
 
@@ -369,7 +369,7 @@
 
 **官方五档的增量**（单人，A）：`EnemyDamageModifier` 0.5→0.7→1.2→2.0→2.8（H4→H5 +0.8）；`EnemyDamageResistance` 0.45→0.65→0.8→1.0→1.2（+0.2）；`EnemyCountModifier` 0.15→0.25→0.5→0.75→0.85（+0.1）；`SpeedModifier` 0.8→0.9→1.0→1.0→1.15（+0.15）；`AttackCooldownModifier` 0.8→0.9→1.0→1.25→1.5（+0.25）；`ProjectileSpeedModifier` 1.0→1.0→1.0→1.3→1.7（+0.4）。
 
-**官方 5++**：伤害 5.6、抗性 2.1、小怪抗性 1.596、数量 1.275、速度 1.518、冷却 3、弹速 2.04、上限 90/90。5++ 是特化档，不是 H6。
+**官方 5++**：伤害 5.6、抗性 2.1、小怪抗性 1.596、数量 1.275、速度 1.518、冷却 3、弹速 2.04、上限 90/90。5++ 是特化档，与 H6 无关。
 
 **5++ 四条目换算**
 
@@ -398,7 +398,7 @@
 
 一档把 1.5 换成 1.2：数量 1.02 / 1.02 / 1.5 / 1.8，上限 72。
 
-> 边界：面板只有两档。用户说“三级”“拉三档”时，先问清是“两档拉满”还是“在两档之上继续乘”；后者按 CD1 倍率继续乘，并说明这是自定义叠加，不是游戏原生档位。
+> 边界：面板只有两档。用户说“三级”“拉三档”时，先问清是“两档拉满”还是“在两档之上继续乘”；后者按 CD1 倍率继续乘，并说明这是自定义叠加，游戏原生没有第三档。
 
 **社区 6 / 7 / 6x2**（Ike / trumank 仓库）：
 
@@ -464,11 +464,11 @@
 
 > 三个上限键是**固定值**，不随难度档变化、也不按人数缩放。难度只影响刷怪倍率；倍率再高，同屏也受上限约束。想“数量翻很多倍”，必须同时抬上限，否则倍率会被吃掉。
 >
-> 超出上限的同类敌人会被**立刻删除**（Boss、大自爆等白名单除外），所以“刷出来又消失”通常是触发了上限，不是 bug。
+> 超出上限的同类敌人会被**立刻删除**（Boss、大自爆等白名单除外），所以“刷出来又消失”通常是触发了上限。
 
 ### 5.3 抗性
 
-- 4 项 = 1/2/3/4 人，不是四档难度；单人只吃第 1 项。**当前校验器只收 4 项**，但社区有多份按 8 项写（1–8 人递增）的配置；见到 8 项先问用户游戏版本，别直接断言“存不进去”。
+- 4 项对应 1/2/3/4 人，与难度档无关；单人只吃第 1 项。**当前校验器只收 4 项**，但社区有多份按 8 项写（1–8 人递增）的配置；见到 8 项先问用户游戏版本，别直接断言“存不进去”。
 - 数值越大越耐打，负值表示额外易伤。
 - 对应关系（官方 wiki `Difficulty_Scaling#Resistance_Scaling` 与作者网络教程；两者对 extra large 名单不一致，以 wiki 为准）：
 
@@ -483,9 +483,9 @@
 | `EnemyDamageModifier` | 敌人对玩家的全部伤害 |
 
 > **四键的边界（按官方 wiki）**：
-> - 四项按**抗性分档**切（large / extra large / extra large 2 / extra large 3 / elite），不是按 `CreatureSize` 枚举。别拿描述符的 `CreatureSize` 推档：`ED_PatrolBot_Caretaker` 是 Medium，而官方把 Rival Patrol Bot 归在 large 抗性档。
+> - 四项按**抗性分档**切（large / extra large / extra large 2 / extra large 3 / elite），与 `CreatureSize` 枚举无关。别拿描述符的 `CreatureSize` 推档：`ED_PatrolBot_Caretaker` 是 Medium，而官方把 Rival Patrol Bot 归在 large 抗性档。
 > - **看守者整体吃无后缀项（实测）**：把无后缀项设成 `0.001`，打进气口“不费吹灰之力”，说明进气口也按 extra large 结算。官方 wiki 把 `intakes` 单列为 large 档，与实测冲突，以实测为准。`EnemyDamageResistance`（large）对看守者是否还有叠加作用，未测。
-> - `ExtraLargeEnemyDamageResistanceD` 里的 “Elite” 指精英变体（与 `MaxActiveElites` 同一套机制），不是“大体型怪”，大体型走 `EnemyDamageResistance`。
+> - `ExtraLargeEnemyDamageResistanceD` 里的 “Elite” 指精英变体（与 `MaxActiveElites` 同一套机制），指精英变体，与“大体型怪”无关；大体型走 `EnemyDamageResistance`。
 > - 无后缀项的完整名单是“三种无畏 + BET-C + 勘探无人机 + 看守者（眼睛）”；早期作者教程只写 “three Dreadnought variants”，漏了后三者。
 >
 > 经验：`SmallEnemyDamageResistance` 保持 1.2 能保住 M1000 等武器的伤害断点。改它会让武器手感整体漂移。
@@ -546,7 +546,7 @@
 
 ### 5.5 老兵与多样性
 
-**“老兵”（Veteran）不是独立敌人，游戏里也不会显示这个词**：它是生成时把基础怪**替换**成更强变体的机制，替换后显示的是变体名。对应关系：
+**“老兵”（Veteran）是生成时把基础怪替换成更强变体的机制，游戏里不会显示这个词**；替换后显示的是变体名。对应关系：
 
 | 概率键 | 原形 → 老兵形态 |
 | --- | --- |
@@ -560,7 +560,7 @@
 | `EnemyDiversity` | 见第 5.4 节；写成超过池内可用种类数时，行为未定义，实战别超过池内种类数 |
 | `StationaryEnemyDiversity` | 固定敌人的种类数，任务开始时确定 |
 | `DisruptiveEnemyPoolCount` | 干扰敌人（捕手、典狱长、滚滚、速射酸虫、黏液轰炸蝇、大自爆、蛭尾异虫、潜影异虫）的槽位数；按任务掷骰，任务中不变。**写 0 不能保证完全关掉**：破坏性单位仍可能按池数量被抽（社区教程） |
-| `MinPoolSize` | **反直觉**：社区实测倾向于“刷怪池里敌人总数的上限”，不是“最小池大小”。源码字段名就是 `MinPoolSize`，两种解释并存；调整时小步试。社区另有一条口径：`EnemyDiversity` 的优先级高于 `MinPoolSize`；方向是“池里可刷的敌人种类数应大于 `EnemyDiversity`”，官方 wiki 的原话是 `Enemy Diversity` 通常小于池内敌人数，配反了会出现“想要的不刷、不想要的刷”。**取值**：池里还剩 ≥3 种写 4–6；只剩 1 种写 1（见 §7.1，后者 C 级未验证）。 |
+| `MinPoolSize` | **反直觉**：社区实测倾向于“刷怪池里敌人总数的上限”，字段名与实际语义相反。源码字段名就是 `MinPoolSize`，两种解释并存；调整时小步试。社区另有一条口径：`EnemyDiversity` 的优先级高于 `MinPoolSize`；方向是“池里可刷的敌人种类数应大于 `EnemyDiversity`”，官方 wiki 的原话是 `Enemy Diversity` 通常小于池内敌人数，配反了会出现“想要的不刷、不想要的刷”。**取值**：池里还剩 ≥3 种写 4–6；只剩 1 种写 1（见 §7.1，后者 C 级未验证）。 |
 
 ### 5.6 标量
 
@@ -640,7 +640,7 @@
 }
 ```
 
-> 示例里 `PST_PhysicalResistance: 100` = 物理完全免疫；`PST_FireResistance: -100` = 火焰双倍伤害（弱点）。**这两个值是百分比，不是 0–1 倍率**：`100` 免疫、`50` 减半、`0` 无修正、`-100` 双倍。按 0–1 量级写（`0.5`、`-1`）只有零点几的百分比效果，等于白写。数值语义详见 §6.2。
+> 示例里 `PST_PhysicalResistance: 100` = 物理完全免疫；`PST_FireResistance: -100` = 火焰双倍伤害（弱点）。**这两个值按百分比计**：`100` 免疫、`50` 减半、`0` 无修正、`-100` 双倍。按 0–1 量级写（`0.5`、`-1`）只有零点几的百分比效果，等于白写。数值语义详见 §6.2。
 
 #### 6.1.1 继承机制
 
@@ -654,7 +654,7 @@
 | 写法 | 现象 | 处置 |
 | --- | --- | --- |
 | `Base` 互指成环（A→B、B→A） | 社区最高频写法之一（约 8 份配置有），手册与现有资料都没有环检测条文 | 判“行为未定义”；别主动写，读到环按“链不终止、可能整条不生成”处理 |
-| 原版键自引用（`"ED_X": {"Base": "ED_X"}`） | 与自定义名自引用不是一回事：原版名在 `EnemyDescriptorReferences` 表里，理论上能克隆 | 判“未验证”，不要像自定义名那样直接判死 |
+| 原版键自引用（`"ED_X": {"Base": "ED_X"}`） | 与自定义名自引用不同：原版名在 `EnemyDescriptorReferences` 表里，理论上能克隆 | 判“未验证”，不要像自定义名那样直接判死 |
 | `Base` 指向废案（`ED_Spider_Shooter_Ground`、`ED_Spider_ShooterQueen`） | 社区用它派生可用怪 | 判“能过校验、能否生成尚未确认”，别当主力 |
 
 #### 6.1.2 可覆盖属性
@@ -699,13 +699,13 @@
 
 | 字段 | 默认 | 作用 |
 | --- | --- | --- |
-| `IdealSpawnSize` | 10 | 凑一批的参考值，不是上限 |
+| `IdealSpawnSize` | 10 | 凑一批的参考值 |
 | `MinSpawnCount` / `MaxSpawnCount` | 1 / 9999 | 单次只数下限 / 上限 |
 | `SpawnAmountModifier` | 1.0 | 最后乘的数量修正 |
 
 推导（推断）：`单次只数 ≈ clamp(预算 ÷ DifficultyRating, Min, Max) × SpawnAmountModifier`。默认 `MaxSpawnCount = 9999` 等于不限，原版多数怪靠预算定数量；`0 / 0` 是禁用占位。
 
-`Rarity` 控制“被抽中的机会”，不是“一次出几只”：想让它少出现调 `Rarity`，想压单次数量用 `MaxSpawnCount` / `SpawnAmountModifier`。两者体感相似、机制不同。
+`Rarity` 控制“被抽中的机会”：想让它少出现调 `Rarity`，想压单次数量用 `MaxSpawnCount` / `SpawnAmountModifier`。两者体感相似、机制不同。
 
 **覆盖原版键的四条边界**
 
@@ -735,7 +735,7 @@
 > - 无效：`PST_MaxHealth`（写 10 倍不变厚）。
 > - **偶发崩溃**：`PST_KineticResistance: 100` 首次生成时崩过一次（`EXCEPTION_ACCESS_VIOLATION reading 0x34`），复测 `100` 与 `-0.75` 均正常；按偶发记录，暂不归因于键或值。
 >
-> **伤害类型错位（关键）**：`PST_PhysicalResistance` 只管**近战/物理武器**（镐子、钻机、斧、捕兽夹），**不管枪械**；枪械子弹走 `PST_KineticResistance`。用枪打禁卫测六档（`0` / `0.5` / `1` / `-1` / `2` / `-80`）完全无差异：不是抗性无效，是打错了类型。
+> **伤害类型错位（关键）**：`PST_PhysicalResistance` 只管**近战/物理武器**（镐子、钻机、斧、捕兽夹）；枪械子弹走 `PST_KineticResistance`。用枪打禁卫测六档（`0` / `0.5` / `1` / `-1` / `2` / `-80`）完全无差异：原因是打错了类型，抗性本身有效。
 >
 > **武器与抗性键**（依据 `DMG_*` 的 `ResistanceStat`）：
 >
@@ -781,12 +781,12 @@
 
 所以：
 
-- 想做“免疫某属性”：把对应分类抗性写成 **`100`**，不是 `1`。
+- 想做“免疫某属性”：把对应分类抗性写成 **`100`**。
 - 想做“双倍弱点”：写 `-100`。
 - 想做“减伤一半”：写 `50`。
 - **别写社区常见的 `-0.75` 这种 0–1 量级**：按百分比只有 +0.75% 伤害，几乎无效果；要“-75% 抵抗”就写 `-75`。
 - 别拿 `PST_PhysicalResistance` 测枪械：它只管近战；枪械用 `PST_KineticResistance`。
-- `PST_DamageResistance` 是**乘数**，不是百分比：`1` = 正常、`0.001` ≈ 免疫、`>1` 更脆、负值无敌（实测）。
+- `PST_DamageResistance` 是**乘数**：`1` = 正常、`0.001` ≈ 免疫、`>1` 更脆、负值无敌（实测）。
 - 非抗性键（`PST_MovementSpeed`、`PST_DamageBonus` 等）按倍率写入：`1` = 原值，`>1` 增强，`<1` 削弱（未验证）；`PST_MaxHealth` 实测无效。
 
 | 键 | 含义 |
@@ -1006,8 +1006,8 @@ PST_Ziplline_DownBoost, PST_ZipllineSpeed
 
 1. **先看池**：只读五个池的 `add`。不在任何 `add` 里的**自定义名**不会刷，直接跳过。
    - `clear: false` 时池里**还有原版内容**；`add` 为空只表示“没加自定义怪”，不表示“该类怪不刷”。
-   - **例外**：原版键（`ED_*`）被覆盖时，即便不写进任何 `add`，池里那份原版成员也会跟着变。“定义但未进池”的原版键不是死条目。
-2. **追 `Base`**：对池里的每个名字，沿 `Base` 追到“不是自定义名”的那一个（通常是 `ED_*` 原版），那才是真正刷出来的怪。
+   - **例外**：原版键（`ED_*`）被覆盖时，即便不写进任何 `add`，池里那份原版成员也会跟着变。“定义但未进池”的原版键仍会生效。
+2. **追 `Base`**：对池里的每个名字，沿 `Base` 追到原版条目（通常是 `ED_*` 原版），那才是真正刷出来的怪。
    - 自引用分两种：**自定义名自引用**实测不生成（`EnemyClass` 空）；**原版键同名自引用**未验证，别直接判死（见 6.1.1）。
    - **链可能不终止**：社区有 `Base` 互指成环的写法，读到环就标“行为未定义”。
 3. **沿链收集覆盖项**：`Elite`、`Scale`、`TimeDilation`、`PawnStats`、`MinSpawnCount` / `MaxSpawnCount` 可能写在不同层，后层覆盖前层。
@@ -1046,7 +1046,7 @@ CommonEnemies.add "赛博刺客"
       → ED_PumpkinLootBug.Base = "ED_Spider_Grunt_Attacker"
 ```
 
-正确结论：刷出来的是 **12~15 只带精英特效的刀锋异虫**（`ED_PumpkinLootBug` 的 `Base` 换成刀锋 + `Elite: true` 挂 `BP_MOD_MakeElite` 组件），不是掠夺虫，也不是粉碎者。召唤路径不换类（会出普通掠夺虫），自然刷才生效。**想保留掠夺虫外形就别改 `Base`**：`Base` 指刀锋等于换类；只写 `Elite: true` + 开池生成才能得到精英掠夺虫。只读键名或只读 `Base` 都会得到错误答案。
+正确结论：刷出来的是 **12~15 只带精英特效的刀锋异虫**（`ED_PumpkinLootBug` 的 `Base` 换成刀锋 + `Elite: true` 挂 `BP_MOD_MakeElite` 组件），与掠夺虫、粉碎者都不同。召唤路径不换类（会出普通掠夺虫），自然刷才生效。**想保留掠夺虫外形就别改 `Base`**：`Base` 指刀锋等于换类；只写 `Elite: true` + 开池生成才能得到精英掠夺虫。只读键名或只读 `Base` 都会得到错误答案。
 
 #### 6.5.4 复杂度对比
 
@@ -1148,17 +1148,17 @@ CommonEnemies.add "赛博刺客"
 | `Root value must be an object` | 顶层是数组或字符串 | 改成 `{...}` |
 | `Unknown difficulty attribute: X` | 键名拼错或不在 46 键里 | 对照第 4.3 节 |
 | `X must be a string` | `Name` 或 `Description` 写成了数字 | 加引号 |
-| `X must be a number or array of numbers with size of 4` | 抗性数组不是 4 项或含非数字 | 恰好 4 个数字 |
+| `X must be a number or array of numbers with size of 4` | 抗性数组长度不等于 4，或含非数字 | 恰好 4 个数字 |
 | `X must be a number` | 标量位置写了字符串或对象 | 改数字 |
 | `X must be <= 80` | `ResupplyCost` 超上限 | 降到 80 以内 |
 | `X must be between 0 and 1.33` | `HazardBonus` 越界 | 收进 0~1.33 |
 | `X must be a weighted array of ranges` | 区间缺 `range` 或 `weight` | 按 `{weight, range:{min,max}}` 写 |
-| `X must be a map of enemy descriptors` | `EnemyDescriptors` 不是对象 | 改成 `{名字:{...}}` |
+| `X must be a map of enemy descriptors` | `EnemyDescriptors` 类型错误，应为对象 | 改成 `{名字:{...}}` |
 | `X must be an enemy pool config` | 池缺 `clear`/`add`/`remove` | 三件套写全 |
 | `X must be an array of strings` | `SeasonalEvents` 混入数字 | 全字符串 |
 | `X must be a FriendlyHealthComponent` | `EscortMule` 缺键或类型错 | 四个数字键 |
 | `Could not find EnemyDescriptor=X` | `Base` 或池引用了不存在的名字 | 用第 6.3 节代码表或已定义的名字 |
-| `Base object not valid` | `Base` 指向的不是描述符 | 指向 `ED_*`，不是 `ENE_*` |
+| `Base object not valid` | `Base` 指向的对象无效 | 指向 `ED_*`（`ENE_*` 不适用） |
 
 ---
 
@@ -1220,7 +1220,7 @@ CommonEnemies.add "赛博刺客"
 }
 ```
 
-> 补给成本已是原版上限 80，`StartingNitra: 0` 也是默认值，CD1 没有比这两个更严的补给键。`PointExtractionScalar` 不是加压手段：它只在 ≤1 时把母巢、护送等控制器的潮拉稀（0.7 约等于脚本潮 236 秒），写 0.7 是减压。想要资源压力，只能靠任务选择与队伍约定。
+> 补给成本已是原版上限 80，`StartingNitra: 0` 也是默认值，CD1 没有比这两个更严的补给键。`PointExtractionScalar` 帮不上加压：它只在 ≤1 时把母巢、护送等控制器的潮拉稀（0.7 约等于脚本潮 236 秒），写 0.7 是减压。想要资源压力，只能靠任务选择与队伍约定。
 
 ### 9.6 单刷友好
 
@@ -1299,9 +1299,9 @@ CommonEnemies.add "赛博刺客"
 
 ## 10. 常见坑
 
-1. **不是把 json 文件丢进文件夹**：走界面粘贴 + 存档。
-2. **4 元素数组 = 1/2/3/4 人**，不是四档难度。
-3. **缺省 = Haz5**，不是“保持原版当前难度”。
+1. **装法**：走界面粘贴 + 存档，json 放文件夹不生效。
+2. **4 元素数组 = 1/2/3/4 人**，与难度档无关。
+3. **缺省 = Haz5**，与当前选中的难度无关。
 4. **CD1 的 Haz5 ≠ 原版 Haz5**（环境伤害与 OMEN/精英抗性有偏差），见第 4.5 节。
 5. **`HazardBonus` 不能超 1.33**，`ResupplyCost` 不能超 80。
 6. **`Description` 里直接换行会让 JSON 失效**，用 `\n`。
@@ -1311,7 +1311,7 @@ CommonEnemies.add "赛博刺客"
 10. **`SeasonalEvents` 最新版可能已失效**，别指望靠它关事件。
 11. **`EnvironmentalDamageModifier` 社区未观察到效果**，别把它当核心调节项。
 12. **`MinPoolSize` 语义反直觉**，小步调，别一次拉到几百。
-13. **`Rarity` 越高越稀有**，不是“越高越常见”。
+13. **`Rarity` 越高越稀有**。
 14. **`PawnStats` 写错键不报错**，只是静默无效。
 15. **同名难度**：建议 `Name` 带版本，避免下拉框里分不清。
 16. **倍率与点数叠乘**：同时乘 `EnemyCountModifier` 和 `*Difficulty` 会双重放大，容易失控。
