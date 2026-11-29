@@ -65,6 +65,9 @@
 | “6.5 / 7.5” | 相邻档逐键取平均（6.5 = (H6+H7)/2；7.5 = H7+(H7−H6)/2） | 无社区值，按曲线插值 |
 | “8 级” | H7+(H7−H6) | 仓库无 H8 |
 | “6 级 2 倍虫” | H6 值 + `EnemyCountModifier` ×2，上限抬到 180/180 | 社区有 6x2 现成文件 |
+| “五++ 虫量拉一档” | `EnemyCountModifier` 用 Haz5 数组 ×1.2，`MaxActiveEnemies` / `MaxActiveSwarmers` ×1.2 | 面板只有两档；加载 CD1 后原版 5++ 失效，必须写进 JSON |
+| “五++ 虫量拉满 / 两档” | Haz5 数组 ×1.5，上限 90/90 | 与官方 5++ 样机一致 |
+| “五++ 虫量拉三级 / 三档” | 先问是哪一种：拉满就是 ×1.5；再往上按 CD1 倍率继续乘，并说明是自定义叠加 | 面板没有第三档，不要自行编一个 ×1.8 |
 | “深潜一 / 二 / 三阶段” | 先分普通深潜 / 精英深潜：普通 = Haz3 → 3.5 → 3.5，精英 = 4.5 → Haz5 → 5.5（第 4.4.4 节） | B，wiki `Deep_Dives#Difficulty`；不要一律套 3.5 / 4.5 / 5.5 |
 | “数量翻 X 倍” | 只改 `EnemyCountModifier` = HazN 的值 × X，并抬 `MaxActiveEnemies` / `MaxActiveSwarmers`；**不要同时改 `*Difficulty` 点数** | 不抬上限会触发超限删除（旧怪消失）；倍率与点数叠乘会失控；X>3 必须提醒风险 |
 | “不要 XX 怪” | 在它所属的池里 `remove`（映射见第 7.2 节） | 先确认是哪一只（普通/王虫/幽灵）；不确定就四池都 remove |
@@ -366,6 +369,35 @@
 **官方五档的增量**（单人，A）：`EnemyDamageModifier` 0.5→0.7→1.2→2.0→2.8（H4→H5 +0.8）；`EnemyDamageResistance` 0.45→0.65→0.8→1.0→1.2（+0.2）；`EnemyCountModifier` 0.15→0.25→0.5→0.75→0.85（+0.1）；`SpeedModifier` 0.8→0.9→1.0→1.0→1.15（+0.15）；`AttackCooldownModifier` 0.8→0.9→1.0→1.25→1.5（+0.25）；`ProjectileSpeedModifier` 1.0→1.0→1.0→1.3→1.7（+0.4）。
 
 **官方 5++**：伤害 5.6、抗性 2.1、小怪抗性 1.596、数量 1.275、速度 1.518、冷却 3、弹速 2.04、上限 90/90。5++ 是特化档，不是 H6。
+
+**5++ 四条目换算**
+
+加载 CD1 后游戏自带的 5++ 面板失效，面板上的倍率要在 JSON 里自己写。四个条目各两档，乘在 Haz5 上：
+
+| 条目 | 一档 | 两档 | 对应 CD1 键 |
+| --- | --- | --- | --- |
+| 更多敌人 | 数量 ×1.2、同屏上限 ×1.2 | 数量 ×1.5、同屏上限 ×1.5、老兵 ×1.15 | `EnemyCountModifier`、`MaxActiveEnemies`、`MaxActiveSwarmers`、`VeteranNormal` / `VeteranLarge` |
+| 健壮敌人 | 大怪与特大抗性 ×1.5 | 大怪与特大抗性 ×1.75、小怪抗性 ×1.33 | `EnemyDamageResistance`、`ExtraLargeEnemyDamageResistance`、`SmallEnemyDamageResistance` |
+| 激进敌人 | 冷却 ×1.33、弹速 ×1.1、速度 ×1.23 | 冷却 ×2、弹速 ×1.2、速度 ×1.32 | `AttackCooldownModifier`、`ProjectileSpeedModifier`、`SpeedModifier` |
+| 脆弱矮人 | 敌伤 ×1.5、环境伤 ×1.25、友伤 ×1.43 | 敌伤 ×2、环境伤 ×1.5、友伤 ×2.14 | `EnemyDamageModifier`、`EnvironmentalDamageModifier`、`FriendlyFireModifier` |
+
+“更多敌人”另外带 `MinPoolSize` 取 1 / 3、`DisruptiveEnemyPoolCount` 取 1 / 2（均指两档），这两个字段不在面板上显示。每个条目另加 `HazardBonus` 0.03（更多敌人、激进敌人）或 0.05（健壮敌人、脆弱矮人）。
+
+**满档验算**（单人）：伤害 2.8×2=5.6、抗性 1.2×1.75=2.1、小怪抗性 1.2×1.33=1.596、数量 0.85×1.5=1.275、速度 1.15×1.32=1.518、冷却 1.5×2=3、弹速 1.7×1.2=2.04、上限 60×1.5=90，与官方 5++ 样机的八个值全部吻合。叠加是乘法，5++ 等于四个条目全拉满。
+
+只点两档“更多敌人”：
+
+```json
+{
+  "EnemyCountModifier": [1.275, 1.275, 1.875, 2.25],
+  "MaxActiveEnemies": 90,
+  "MaxActiveSwarmers": 90
+}
+```
+
+一档把 1.5 换成 1.2：数量 1.02 / 1.02 / 1.5 / 1.8，上限 72。
+
+> 边界：面板只有两档。用户说“三级”“拉三档”时，先问清是“两档拉满”还是“在两档之上继续乘”；后者按 CD1 倍率继续乘，并说明这是自定义叠加，不是游戏原生档位。
 
 **社区 6 / 7 / 6x2**（Ike / trumank 仓库）：
 
